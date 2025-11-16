@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"name": "DIP_project",
+			"path": "."
+		}
+	],
+	"settings": {
+		"git.ignoreLimitWarning": true
+	}
+}

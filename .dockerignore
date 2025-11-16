@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Data
+archive/
+data/
+*.zip
+
+# Temporary files
+uploads/*
+results/*
+*.log
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+*.md
+!README.md
+
+# Training artifacts
+training_curves_*.png
+confusion_matrix_*.png
+test_predictions.png
+prediction_result.png
+
+# Other models (keep only the main one)
+emotion_model_*.keras
+best_model.keras
+
+# Scripts
+train_*.py
+test_*.py
+download_dataset.py
+check_gpu.py

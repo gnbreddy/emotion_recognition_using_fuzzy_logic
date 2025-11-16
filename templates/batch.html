@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch Processing - Emotion Recognition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-8 mt-8">
+            <a href="/" class="text-white hover:underline mb-4 inline-block">← Back to Single Image</a>
+            <h1 class="text-4xl font-bold text-white mb-2">📦 Batch Processing</h1>
+            <p class="text-white opacity-90">Process up to 10 images at once</p>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-2xl p-10">
+            <div class="mb-6">
+                <label class="block text-gray-700 font-bold mb-2">Select Multiple Images</label>
+                <input type="file" id="batchInput" multiple accept="image/*" class="w-full p-3 border-2 border-gray-300 rounded-lg">
+                <p class="text-sm text-gray-500 mt-2">Maximum 10 images, 16MB each</p>
+            </div>
+
+            <div id="previewGrid" class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6 hidden">
+                <!-- Preview thumbnails -->
+            </div>
+
+            <button id="processBatchBtn" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 px-8 rounded-xl hover:shadow-xl transition-all text-lg disabled:opacity-50" disabled>
+                🚀 Process All Images
+            </button>
+
+            <div id="progressSection" class="hidden mt-6">
+                <div class="bg-gray-200 rounded-full h-4 mb-2">
+                    <div id="progressBar" class="bg-gradient-to-r from-purple-600 to-pink-600 h-4 rounded-full transition-all" style="width: 0%"></div>
+                </div>
+                <p id="progressText" class="text-center text-gray-700">Processing...</p>
+            </div>
+
+            <div id="resultsSection" class="hidden mt-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Results</h3>
+                <div id="resultsGrid" class="space-y-4">
+                    <!-- Results will be displayed here -->
+                </div>
+                <button id="downloadCSVBtn" class="mt-6 w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-700 transition">
+                    📊 Download Results as CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const batchInput = document.getElementById('batchInput');
+        const previewGrid = document.getElementById('previewGrid');
+        const processBatchBtn = document.getElementById('processBatchBtn');
+        const progressSection = document.getElementById('progressSection');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsGrid = document.getElementById('resultsGrid');
+        const downloadCSVBtn = document.getElementById('downloadCSVBtn');
+
+        let selectedFiles = [];
+        let batchResults = [];
+
+        const emotionEmojis = {
+            'happy': '😊', 'sad': '😢', 'angry': '😠',
+            'surprise': '😲', 'fear': '😨', 'disgust': '🤢', 'neutral': '😐'
+        };
+
+        batchInput.addEventListener('change', (e) => {
+            selectedFiles = Array.from(e.target.files).slice(0, 10);
+            
+            if (selectedFiles.length === 0) {
+                previewGrid.classList.add('hidden');
+                processBatchBtn.disabled = true;
+                return;
+            }
+
+            previewGrid.innerHTML = '';
+            previewGrid.classList.remove('hidden');
+            processBatchBtn.disabled = false;
+
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.className = 'relative';
+                    div.innerHTML = `
+                        <img src="${e.target.result}" class="w-full h-24 object-cover rounded-lg">
+                        <div class="absolute top-1 right-1 bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
+                            ${index + 1}
+                        </div>
+                    `;
+                    previewGrid.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        processBatchBtn.addEventListener('click', async () => {
+            processBatchBtn.disabled = true;
+            progressSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            batchResults = [];
+
+            const formData = new FormData();
+            selectedFiles.forEach(file => {
+                formData.append('images', file);
+            });
+
+            try {
+                progressText.textContent = 'Uploading and processing...';
+                progressBar.style.width = '50%';
+
+                const response = await fetch('/batch', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                progressBar.style.width = '100%';
+                progressText.textContent = 'Complete!';
+
+                if (data.success) {
+                    batchResults = data.results;
+                    displayResults(data.results);
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                processBatchBtn.disabled = false;
+            }
+        });
+
+        function displayResults(results) {
+            resultsSection.classList.remove('hidden');
+            resultsGrid.innerHTML = '';
+
+            results.forEach((result, index) => {
+                const div = document.createElement('div');
+                div.className = 'bg-gray-50 p-4 rounded-lg';
+                
+                if (result.success) {
+                    div.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="text-3xl">${emotionEmojis[result.emotion]}</div>
+                                <div>
+                                    <div class="font-bold text-gray-800">${result.filename}</div>
+                                    <div class="text-sm text-gray-600">
+                                        ${result.emotion.charAt(0).toUpperCase() + result.emotion.slice(1)} 
+                                        (${result.confidence}%)
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-xs text-gray-500">Quality: ${result.quality_score}%</div>
+                                ${result.was_enhanced ? '<div class="text-xs text-green-600">✨ Enhanced</div>' : ''}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="text-3xl">❌</div>
+                            <div>
+                                <div class="font-bold text-gray-800">${result.filename}</div>
+                                <div class="text-sm text-red-600">${result.error}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                resultsGrid.appendChild(div);
+            });
+        }
+
+        downloadCSVBtn.addEventListener('click', () => {
+            const csv = generateCSV(batchResults);
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `batch-results-${Date.now()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        function generateCSV(results) {
+            const headers = ['Filename', 'Emotion', 'Confidence', 'Quality Score', 'Enhanced', 'Status'];
+            const rows = results.map(r => {
+                if (r.success) {
+                    return [
+                        r.filename,
+                        r.emotion,
+                        r.confidence,
+                        r.quality_score,
+                        r.was_enhanced ? 'Yes' : 'No',
+                        'Success'
+                    ];
+                } else {
+                    return [r.filename, '', '', '', '', `Error: ${r.error}`];
+                }
+            });
+
+            return [headers, ...rows].map(row => row.join(',')).join('\n');
+        }
+    </script>
+</body>
+</html>

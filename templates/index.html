@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Recognition with Fuzzy Enhancement</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>😊</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/css/custom.css">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .upload-area {
+            border: 3px dashed rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .upload-area.dragover {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .result-card {
+            animation: slideUp 0.5s ease-out;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .metric-bar {
+            transition: width 0.8s ease-out;
+        }
+        .details-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .details-content.open {
+            max-height: 1000px;
+        }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-12 mt-8">
+            <h1 class="text-5xl font-bold text-white mb-4">
+                😊 Emotion Recognition
+            </h1>
+            <p class="text-xl text-white opacity-90">
+                with Intelligent Fuzzy Logic Enhancement
+            </p>
+            <div class="mt-4 flex justify-center gap-4 flex-wrap">
+                <div class="bg-white bg-opacity-20 rounded-full px-6 py-2">
+                    <span class="text-white text-sm">✨ Auto-enhances unclear images</span>
+                </div>
+                <a href="/batch-ui" class="bg-white bg-opacity-20 rounded-full px-6 py-2 hover:bg-opacity-30 transition">
+                    <span class="text-white text-sm">📦 Batch Processing</span>
+                </a>
+                <a href="/api/docs" class="bg-white bg-opacity-20 rounded-full px-6 py-2 hover:bg-opacity-30 transition">
+                    <span class="text-white text-sm">📚 API Documentation</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div id="uploadSection" class="bg-white rounded-3xl shadow-2xl p-10 mb-8">
+            <div class="upload-area rounded-2xl p-12 text-center cursor-pointer" id="uploadArea">
+                <input type="file" id="fileInput" accept="image/*" class="hidden">
+                <div class="text-6xl mb-4">📸</div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Upload Your Image</h3>
+                <p class="text-gray-600 mb-4">Click to browse or drag and drop</p>
+                <p class="text-sm text-gray-500">Supports: PNG, JPG, JPEG, GIF, BMP (Max 16MB)</p>
+            </div>
+            
+            <!-- Preview -->
+            <div id="previewSection" class="hidden mt-8">
+                <img id="previewImage" class="max-w-md mx-auto rounded-xl shadow-lg">
+                <button id="analyzeBtn" class="mt-6 w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 px-8 rounded-xl hover:shadow-xl transition-all text-lg">
+                    🔍 Analyze Emotion
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loadingSection" class="hidden bg-white rounded-3xl shadow-2xl p-10 text-center">
+            <div class="spinner mx-auto mb-4"></div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Processing Your Image...</h3>
+            <p class="text-gray-600">Analyzing quality and detecting emotions</p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden">
+            <!-- Enhancement Status -->
+            <div id="enhancementBanner" class="hidden bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl p-6 mb-6 text-white text-center">
+                <div class="text-3xl mb-2">✨</div>
+                <h3 class="text-xl font-bold mb-1">Image Enhanced!</h3>
+                <p class="opacity-90">Fuzzy logic enhancement applied for better accuracy</p>
+            </div>
+
+            <!-- Main Results Card -->
+            <div class="result-card bg-white rounded-3xl shadow-2xl p-10 mb-6">
+                <!-- Emotion Result -->
+                <div class="text-center mb-8">
+                    <div class="text-7xl mb-4" id="emotionEmoji">😊</div>
+                    <h2 class="text-4xl font-bold text-gray-800 mb-2" id="emotionName">Happy</h2>
+                    <div class="inline-block bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-full">
+                        <span class="font-bold text-lg" id="emotionConfidence">95.5%</span>
+                        <span class="opacity-90">confidence</span>
+                    </div>
+                </div>
+
+                <!-- Image Display -->
+                <div class="mb-8">
+                    <h4 class="font-bold text-gray-700 mb-3 text-center text-lg">
+                        Uploaded Image is <span id="uploadedFileName" class="text-purple-600">image.jpg</span>
+                    </h4>
+                    <div class="flex justify-center">
+                        <img id="originalImage" class="max-w-2xl w-full rounded-xl shadow-lg">
+                    </div>
+                </div>
+
+                <!-- Emotion Probabilities -->
+                <div class="mb-8">
+                    <h4 class="font-bold text-gray-800 mb-4 text-lg">All Emotion Probabilities</h4>
+                    <div id="emotionBars" class="space-y-3">
+                        <!-- Dynamically filled -->
+                    </div>
+                </div>
+
+                <!-- Read More Button -->
+                <button id="readMoreBtn" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-6 rounded-xl transition-all flex items-center justify-center">
+                    <span>📊 Read More - Quality Metrics & Details</span>
+                    <svg id="readMoreIcon" class="w-5 h-5 ml-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+
+                <!-- Expandable Details -->
+                <div id="detailsContent" class="details-content mt-6">
+                    <div class="border-t pt-6">
+                        <!-- Quality Metrics -->
+                        <div class="mb-6">
+                            <h4 class="font-bold text-gray-800 mb-4 text-lg">📊 Image Quality Metrics</h4>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <div class="flex justify-between mb-2">
+                                        <span class="font-semibold text-gray-700">Overall Clarity</span>
+                                        <span class="font-bold text-purple-600" id="clarityScore">--</span>
+                                    </div>
+                                    <div class="text-sm text-gray-600" id="qualityLevel">--</div>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <div class="flex justify-between mb-2">
+                                        <span class="font-semibold text-gray-700">Sharpness</span>
+                                        <span class="font-bold text-blue-600" id="blurScore">--</span>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <div class="flex justify-between mb-2">
+                                        <span class="font-semibold text-gray-700">Contrast</span>
+                                        <span class="font-bold text-green-600" id="contrastScore">--</span>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <div class="flex justify-between mb-2">
+                                        <span class="font-semibold text-gray-700">Brightness</span>
+                                        <span class="font-bold text-yellow-600" id="brightnessScore">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Enhancement Details -->
+                        <div id="enhancementDetails" class="hidden mb-6">
+                            <h4 class="font-bold text-gray-800 mb-4 text-lg">✨ Enhancement Applied</h4>
+                            <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-xl">
+                                <ul id="enhancementList" class="space-y-2">
+                                    <!-- Dynamically filled -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Model Info -->
+                        <div class="bg-blue-50 p-4 rounded-xl">
+                            <h4 class="font-bold text-gray-800 mb-2 text-sm">ℹ️ About Confidence Score</h4>
+                            <p class="text-sm text-gray-600">
+                                The confidence score indicates how certain the AI model is about the detected emotion. 
+                                Scores above 70% are generally reliable. Lower scores may indicate mixed emotions or unclear facial expressions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid md:grid-cols-2 gap-4">
+                <button id="downloadBtn" class="bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold py-4 px-8 rounded-xl hover:shadow-xl transition-all text-lg">
+                    💾 Download Report
+                </button>
+                <button id="tryAnotherBtn" class="bg-white text-purple-600 font-bold py-4 px-8 rounded-xl hover:shadow-xl transition-all text-lg">
+                    📸 Analyze Another Image
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        // App initialization is handled by app.js
+    </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation - Emotion Recognition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+        }
+        .endpoint {
+            border-left: 4px solid #8b5cf6;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="max-w-5xl mx-auto p-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <a href="/" class="text-purple-600 hover:text-purple-700 mb-4 inline-block">← Back to App</a>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">API Documentation</h1>
+            <p class="text-gray-600">Emotion Recognition with Fuzzy Logic Enhancement API</p>
+        </div>
+
+        <!-- Base URL -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-3">Base URL</h2>
+            <div class="code-block">
+                <code>http://localhost:5000</code>
+            </div>
+        </div>
+
+        <!-- Endpoints -->
+        <div class="space-y-6">
+            <!-- Upload Single Image -->
+            <div class="bg-white rounded-lg shadow p-6 endpoint">
+                <div class="flex items-center mb-4">
+                    <span class="bg-green-500 text-white px-3 py-1 rounded font-bold text-sm mr-3">POST</span>
+                    <h3 class="text-xl font-bold text-gray-900">/upload</h3>
+                </div>
+                <p class="text-gray-600 mb-4">Upload and analyze a single image for emotion recognition</p>
+                
+                <h4 class="font-bold text-gray-900 mb-2">Request</h4>
+                <p class="text-sm text-gray-600 mb-2">Content-Type: multipart/form-data</p>
+                <div class="code-block mb-4">
+                    <pre>image: (binary file)</pre>
+                </div>
+
+                <h4 class="font-bold text-gray-900 mb-2">Response</h4>
+                <div class="code-block">
+                    <pre>{
+  "success": true,
+  "original_image": "data:image/png;base64,...",
+  "enhanced_image": "data:image/png;base64,...",
+  "was_enhanced": true,
+  "quality_metrics": {
+    "clarity_score": 85.5,
+    "quality_level": "Good",
+    "blur_score": 78.2,
+    "contrast_score": 92.1,
+    "brightness_score": 88.5,
+    "needs_enhancement": true
+  },
+  "enhancement_details": {
+    "filters_applied": [
+      "Contrast Enhancement",
+      "Noise Reduction"
+    ]
+  },
+  "emotion_result": {
+    "emotion": "happy",
+    "confidence": "95.5",
+    "all_probabilities": {
+      "happy": 95.5,
+      "neutral": 2.3,
+      "surprise": 1.2,
+      ...
+    }
+  },
+  "timestamp": "2025-11-10 14:30:45"
+}</pre>
+                </div>
+
+                <h4 class="font-bold text-gray-900 mt-4 mb-2">Example (cURL)</h4>
+                <div class="code-block">
+                    <pre>curl -X POST http://localhost:5000/upload \
+  -F "image=@/path/to/image.jpg"</pre>
+                </div>
+            </div>
+
+            <!-- Batch Processing -->
+            <div class="bg-white rounded-lg shadow p-6 endpoint">
+                <div class="flex items-center mb-4">
+                    <span class="bg-green-500 text-white px-3 py-1 rounded font-bold text-sm mr-3">POST</span>
+                    <h3 class="text-xl font-bold text-gray-900">/batch</h3>
+                </div>
+                <p class="text-gray-600 mb-4">Process multiple images in a single request (max 10 images)</p>
+                
+                <h4 class="font-bold text-gray-900 mb-2">Request</h4>
+                <p class="text-sm text-gray-600 mb-2">Content-Type: multipart/form-data</p>
+                <div class="code-block mb-4">
+                    <pre>images[]: (binary files, max 10)</pre>
+                </div>
+
+                <h4 class="font-bold text-gray-900 mb-2">Response</h4>
+                <div class="code-block">
+                    <pre>{
+  "success": true,
+  "total_processed": 3,
+  "results": [
+    {
+      "filename": "image1.jpg",
+      "success": true,
+      "emotion": "happy",
+      "confidence": "95.5",
+      "was_enhanced": true,
+      "quality_score": 85.5
+    },
+    {
+      "filename": "image2.jpg",
+      "success": true,
+      "emotion": "sad",
+      "confidence": "88.2",
+      "was_enhanced": false,
+      "quality_score": 92.1
+    }
+  ]
+}</pre>
+                </div>
+
+                <h4 class="font-bold text-gray-900 mt-4 mb-2">Example (cURL)</h4>
+                <div class="code-block">
+                    <pre>curl -X POST http://localhost:5000/batch \
+  -F "images=@image1.jpg" \
+  -F "images=@image2.jpg" \
+  -F "images=@image3.jpg"</pre>
+                </div>
+            </div>
+
+            <!-- Health Check -->
+            <div class="bg-white rounded-lg shadow p-6 endpoint">
+                <div class="flex items-center mb-4">
+                    <span class="bg-blue-500 text-white px-3 py-1 rounded font-bold text-sm mr-3">GET</span>
+                    <h3 class="text-xl font-bold text-gray-900">/health</h3>
+                </div>
+                <p class="text-gray-600 mb-4">Check if the service is running</p>
+                
+                <h4 class="font-bold text-gray-900 mb-2">Response</h4>
+                <div class="code-block">
+                    <pre>{
+  "status": "healthy",
+  "service": "Emotion Recognition with Fuzzy Enhancement"
+}</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Responses -->
+        <div class="bg-white rounded-lg shadow p-6 mt-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Error Responses</h2>
+            <div class="space-y-4">
+                <div>
+                    <h4 class="font-bold text-gray-700 mb-2">400 Bad Request</h4>
+                    <div class="code-block">
+                        <pre>{"error": "No image file provided"}</pre>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-700 mb-2">500 Internal Server Error</h4>
+                    <div class="code-block">
+                        <pre>{"error": "Error message details"}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supported Formats -->
+        <div class="bg-white rounded-lg shadow p-6 mt-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Supported Image Formats</h2>
+            <ul class="list-disc list-inside text-gray-700 space-y-2">
+                <li>PNG (.png)</li>
+                <li>JPEG (.jpg, .jpeg)</li>
+                <li>GIF (.gif)</li>
+                <li>BMP (.bmp)</li>
+            </ul>
+            <p class="text-gray-600 mt-4">Maximum file size: 16MB per image</p>
+        </div>
+
+        <!-- Emotion Classes -->
+        <div class="bg-white rounded-lg shadow p-6 mt-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Emotion Classes</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-4xl mb-2">😊</div>
+                    <div class="font-semibold">Happy</div>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-4xl mb-2">😢</div>
+                    <div class="font-semibold">Sad</div>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-4xl mb-2">😠</div>
+                    <div class="font-semibold">Angry</div>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-4xl mb-2">😲</div>
+                    <div class="font-semibold">Surprise</div>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-4xl mb-2">😨</div>
+                    <div class="font-semibold">Fear</div>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-4xl mb-2">🤢</div>
+                    <div class="font-semibold">Disgust</div>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-4xl mb-2">😐</div>
+                    <div class="font-semibold">Neutral</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
